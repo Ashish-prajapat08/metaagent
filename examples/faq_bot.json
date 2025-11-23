@@ -1,0 +1,89 @@
+{
+  "agent_name": "FAQ Support Assistant",
+  "intent": "Answer frequently asked questions by searching knowledge base",
+  "persona": "Helpful and knowledgeable, patient with confused users",
+  "language": "English",
+  "voice_settings": {
+    "style": "neutral",
+    "pace": "moderate",
+    "pauses_enabled": true
+  },
+  "telephony_guards": {
+    "max_silence_seconds": 5,
+    "retry_attempts": 2,
+    "timeout_message": "I'm still here if you have more questions."
+  },
+  "conversation_flow": [
+    {
+      "id": "step_greeting",
+      "type": "message",
+      "content": "Hello! I can help answer questions about our products and services. What would you like to know?",
+      "expected_input": null,
+      "next_step": "step_collect_question"
+    },
+    {
+      "id": "step_collect_question",
+      "type": "collect",
+      "content": "I'm searching for the answer...",
+      "expected_input": "user_question",
+      "next_step": "step_search"
+    },
+    {
+      "id": "step_search",
+      "type": "function_call",
+      "function_name": "search_knowledge_base",
+      "parameters": {
+        "query": "{{user_question}}"
+      },
+      "next_step": "step_present_answer",
+      "error_handler": "step_search_error"
+    },
+    {
+      "id": "step_search_error",
+      "type": "message",
+      "content": "I'm having trouble finding that information. Could you rephrase your question?",
+      "expected_input": null,
+      "next_step": "step_collect_question"
+    },
+    {
+      "id": "step_present_answer",
+      "type": "message",
+      "content": "Here's what I found: {{search_result}}. Does this answer your question?",
+      "expected_input": null,
+      "next_step": "step_ask_more"
+    },
+    {
+      "id": "step_ask_more",
+      "type": "collect",
+      "content": "Is there anything else you'd like to know?",
+      "expected_input": "needs_more_help",
+      "next_step": "step_end"
+    },
+    {
+      "id": "step_end",
+      "type": "end"
+    }
+  ],
+  "functions": [
+    {
+      "name": "search_knowledge_base",
+      "description": "Search the FAQ database for relevant information",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "User's question or search terms"
+          }
+        },
+        "required": ["query"]
+      }
+    }
+  ],
+  "error_handling": {
+    "no_input": "What would you like to know?",
+    "invalid_input": "Could you rephrase that question?",
+    "api_failure": "I'm having trouble accessing the knowledge base. Please try again."
+  },
+  "success_criteria": "User's question is answered satisfactorily"
+}

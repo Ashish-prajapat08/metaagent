@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meta Agent Generator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1>🤖 Meta Agent Generator</h1>
+            <p class="subtitle">Create CX phone agents from natural language</p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container main-container">
+        <!-- Left Panel - Input -->
+        <div class="panel input-panel">
+            <div class="panel-header">
+                <h2>📝 Input</h2>
+                <span class="badge">Step 1</span>
+            </div>
+
+            <div class="form-group">
+                <label for="prompt">Describe your agent in natural language:</label>
+                <textarea 
+                    id="prompt" 
+                    rows="8" 
+                    placeholder="Example: Create an appointment booking bot that greets customers, asks for their name and date, and checks availability via an API..."
+                ></textarea>
+            </div>
+
+            <!-- Quick Examples -->
+            <div class="examples">
+                <label>💡 Quick Examples:</label>
+                <div class="example-chips">
+                    <button class="chip" onclick="loadExample(0)">
+                        Appointment Bot
+                    </button>
+                    <button class="chip" onclick="loadExample(1)">
+                        FAQ Bot
+                    </button>
+                    <button class="chip" onclick="loadExample(2)">
+                        Restaurant Reservation
+                    </button>
+                    <button class="chip" onclick="loadExample(3)">
+                        Support Ticket
+                    </button>
+                </div>
+            </div>
+
+            <!-- Options -->
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="useApi">
+                    <span>Use OpenAI API (smarter but requires API key)</span>
+                </label>
+                <small class="help-text">
+                    ⚡ Unchecked = Fast local generation | 🌐 Checked = AI-powered generation
+                </small>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="generateAgent()">
+                    <span id="generateBtnText">✨ Generate Agent</span>
+                </button>
+                <button class="btn btn-secondary" onclick="clearAll()">
+                    🗑️ Clear
+                </button>
+            </div>
+
+            <!-- Info Box -->
+            <div class="info-box">
+                <strong>ℹ️ How it works:</strong>
+                <ol>
+                    <li>Describe your agent in natural language</li>
+                    <li>Choose generation mode (local or API)</li>
+                    <li>Click generate to create the config</li>
+                    <li>Download JSON and deploy to your platform</li>
+                </ol>
+            </div>
+
+            <!-- Error Display -->
+            <div id="errorBox" class="error-box" style="display: none;"></div>
+        </div>
+
+        <!-- Right Panel - Output -->
+        <div class="panel output-panel">
+            <div class="panel-header">
+                <h2>📤 Output</h2>
+                <span class="badge">Step 2</span>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="empty-state">
+                <div class="empty-icon">📝</div>
+                <h3>No agent generated yet</h3>
+                <p>Fill in the prompt on the left and click "Generate Agent" to see the output here.</p>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="loading-state" style="display: none;">
+                <div class="spinner"></div>
+                <p>Generating your agent...</p>
+                <small>This may take a few seconds</small>
+            </div>
+
+            <!-- Output Content -->
+            <div id="outputContent" style="display: none;">
+                <!-- Summary -->
+                <div class="summary">
+                    <h3>📊 Summary</h3>
+                    <div class="summary-grid" id="summaryGrid"></div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="output-actions">
+                    <button class="btn-icon" onclick="copyJSON()">
+                        <span id="copyBtnText">📋 Copy JSON</span>
+                    </button>
+                    <button class="btn-icon" onclick="downloadJSON()">
+                        💾 Download JSON
+                    </button>
+                </div>
+
+                <!-- JSON Display -->
+                <div class="json-section">
+                    <h3>💻 Generated JSON</h3>
+                    <pre id="jsonOutput" class="json-output"></pre>
+                </div>
+
+                <!-- Next Steps -->
+                <div class="next-steps">
+                    <h3>🚀 Next Steps</h3>
+                    <ol>
+                        <li>Review the generated configuration</li>
+                        <li>Download the JSON file</li>
+                        <li>Deploy to your voice platform (Twilio, VoiceOwl, etc.)</li>
+                        <li>Test with real phone calls</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Made with ❤️ for AI-powered CX agents | Version 1.0.0</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+{
+  "agent_name": "Appointment Booking Assistant",
+  "intent": "Help customers book appointments by checking availability and confirming reservations",
+  "persona": "Professional and efficient, with a friendly demeanor",
+  "language": "English",
+  "voice_settings": {
+    "style": "warm",
+    "pace": "moderate",
+    "pauses_enabled": true
+  },
+  "telephony_guards": {
+    "max_silence_seconds": 4,
+    "retry_attempts": 2,
+    "timeout_message": "Are you still there? I'm here to help book your appointment."
+  },
+  "conversation_flow": [
+    {
+      "id": "step_greeting",
+      "type": "message",
+      "content": "Hello! I'm here to help you book an appointment. May I have your name?",
+      "expected_input": null,
+      "next_step": "step_collect_name"
+    },
+    {
+      "id": "step_collect_name",
+      "type": "collect",
+      "content": "Great! And what date works best for you? Please provide the date in a format like December 25th.",
+      "expected_input": "customer_name",
+      "next_step": "step_collect_date"
+    },
+    {
+      "id": "step_collect_date",
+      "type": "collect",
+      "content": "Let me check what times are available on that date.",
+      "expected_input": "appointment_date",
+      "next_step": "step_check_availability",
+      "validation": "valid_date",
+      "error_handler": "step_date_error"
+    },
+    {
+      "id": "step_date_error",
+      "type": "message",
+      "content": "I need a valid date to check availability. Could you provide it in a format like December 25th or 12/25?",
+      "expected_input": null,
+      "next_step": "step_collect_date"
+    },
+    {
+      "id": "step_check_availability",
+      "type": "function_call",
+      "function_name": "check_availability",
+      "parameters": {
+        "date": "{{appointment_date}}"
+      },
+      "next_step": "step_present_times",
+      "error_handler": "step_availability_error"
+    },
+    {
+      "id": "step_availability_error",
+      "type": "message",
+      "content": "I'm having trouble checking availability. Let me try again, or we can pick a different date.",
+      "expected_input": null,
+      "next_step": "step_collect_date"
+    },
+    {
+      "id": "step_present_times",
+      "type": "collect",
+      "content": "We have several times available: {{available_times}}. Which time would you prefer?",
+      "expected_input": "preferred_time",
+      "next_step": "step_collect_phone"
+    },
+    {
+      "id": "step_collect_phone",
+      "type": "collect",
+      "content": "Perfect! May I have your phone number for the booking?",
+      "expected_input": "contact_phone",
+      "next_step": "step_book_appointment",
+      "validation": "valid_phone"
+    },
+    {
+      "id": "step_book_appointment",
+      "type": "function_call",
+      "function_name": "book_appointment",
+      "parameters": {
+        "customer_name": "{{customer_name}}",
+        "date": "{{appointment_date}}",
+        "time": "{{preferred_time}}",
+        "phone": "{{contact_phone}}"
+      },
+      "next_step": "step_confirmation",
+      "error_handler": "step_booking_error"
+    },
+    {
+      "id": "step_booking_error",
+      "type": "message",
+      "content": "I'm sorry, I'm having trouble completing the booking. Would you like to try a different time?",
+      "expected_input": null,
+      "next_step": "step_present_times"
+    },
+    {
+      "id": "step_confirmation",
+      "type": "message",
+      "content": "Perfect! Your appointment is confirmed for {{appointment_date}} at {{preferred_time}}. Your confirmation number is {{confirmation_id}}. Is there anything else I can help you with?",
+      "expected_input": null,
+      "next_step": "step_end"
+    },
+    {
+      "id": "step_end",
+      "type": "end"
+    }
+  ],
+  "functions": [
+    {
+      "name": "check_availability",
+      "description": "Check available appointment slots for a given date",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "Date in YYYY-MM-DD format"
+          },
+          "service_type": {
+            "type": "string",
+            "description": "Type of service requested"
+          }
+        },
+        "required": ["date"]
+      }
+    },
+    {
+      "name": "book_appointment",
+      "description": "Book an appointment slot",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "customer_name": {
+            "type": "string",
+            "description": "Full name of customer"
+          },
+          "date": {
+            "type": "string",
+            "description": "Appointment date"
+          },
+          "time": {
+            "type": "string",
+            "description": "Appointment time"
+          },
+          "phone": {
+            "type": "string",
+            "description": "Contact phone number"
+          }
+        },
+        "required": ["customer_name", "date", "time", "phone"]
+      }
+    }
+  ],
+  "error_handling": {
+    "no_input": "I didn't catch that. Could you please repeat?",
+    "invalid_input": "I need a valid date. Could you provide it in the format: Month Day, Year?",
+    "api_failure": "I'm having trouble checking availability right now. Let me try again."
+  },
+  "success_criteria": "Appointment successfully booked and customer receives confirmation"
+}
